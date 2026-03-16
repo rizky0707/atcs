@@ -1,0 +1,1206 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>ATCS Indonesia — Live CCTV Monitor</title>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/hls.js/1.4.12/hls.min.js"></script>
+<link href="https://fonts.googleapis.com/css2?family=Sora:wght@300;400;500;600;700&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#0a0d14;--surface:#111520;--card:#161b28;--card2:#1c2336;
+  --border:rgba(255,255,255,.07);--accent:#e85d26;
+  --green:#22c55e;--yellow:#f59e0b;--red:#ef4444;--blue:#3b82f6;
+  --text:#e8eaf0;--muted:#5c6480;--sub:#8891a8;
+  --safe-bottom: env(safe-area-inset-bottom, 0px);
+  --safe-top: env(safe-area-inset-top, 0px);
+}
+*{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{height:100%;overflow:hidden;touch-action:manipulation}
+body{font-family:'Sora',sans-serif;background:var(--bg);color:var(--text);display:flex;flex-direction:column;height:100dvh;}
+
+/* ═══════════════════════════════════════════
+   TOPBAR
+═══════════════════════════════════════════ */
+.topbar{
+  height:52px;
+  padding-top:var(--safe-top);
+  background:var(--surface);
+  border-bottom:1px solid var(--border);
+  display:flex;align-items:center;padding-left:12px;padding-right:12px;gap:10px;
+  flex-shrink:0;z-index:50;
+}
+.logo{
+  width:32px;height:32px;background:var(--accent);border-radius:9px;
+  display:flex;align-items:center;justify-content:center;
+  font-family:'Space Mono',monospace;font-weight:700;font-size:10px;color:#fff;
+  box-shadow:0 0 14px rgba(232,93,38,.4);flex-shrink:0;
+}
+.topbar-title{font-size:13px;font-weight:600;display:flex;align-items:center;gap:7px;flex:1;min-width:0}
+.live-dot{width:7px;height:7px;border-radius:50%;background:var(--red);animation:pulse 1.5s infinite;flex-shrink:0}
+@keyframes pulse{0%,100%{opacity:1;box-shadow:0 0 0 0 rgba(239,68,68,.4)}50%{opacity:.7;box-shadow:0 0 0 5px rgba(239,68,68,0)}}
+.topbar-clock{font-family:'Space Mono',monospace;font-size:11px;color:var(--sub);flex-shrink:0;margin-left:auto}
+
+/* Search button - mobile */
+.search-toggle{
+  width:32px;height:32px;border-radius:8px;
+  background:var(--card);border:1px solid var(--border);
+  display:flex;align-items:center;justify-content:center;
+  color:var(--sub);cursor:pointer;flex-shrink:0;
+}
+
+/* Search overlay */
+.search-overlay{
+  position:fixed;inset:0;background:rgba(0,0,0,.7);z-index:200;
+  display:none;align-items:flex-start;justify-content:center;padding:60px 16px 0;
+  backdrop-filter:blur(4px);
+}
+.search-overlay.open{display:flex}
+.search-inner{
+  background:var(--card);border:1px solid var(--border);
+  border-radius:14px;padding:14px;width:100%;max-width:400px;
+  box-shadow:0 20px 50px rgba(0,0,0,.6);
+}
+.search-row{display:flex;align-items:center;gap:10px;margin-bottom:12px}
+.search-input-wrap{
+  flex:1;background:var(--card2);border:1px solid var(--border);
+  border-radius:9px;display:flex;align-items:center;gap:8px;padding:8px 12px;
+}
+.search-input-wrap input{
+  background:none;border:none;outline:none;color:var(--text);
+  font-size:13px;width:100%;font-family:'Sora',sans-serif;
+}
+.search-input-wrap input::placeholder{color:var(--muted)}
+.search-cancel{
+  color:var(--accent);font-size:13px;font-weight:600;cursor:pointer;
+  padding:6px;white-space:nowrap;
+}
+.search-results{max-height:55vh;overflow-y:auto}
+.search-result-item{
+  display:flex;align-items:center;gap:10px;padding:10px 8px;
+  border-radius:9px;cursor:pointer;transition:.15s;
+}
+.search-result-item:hover,.search-result-item:active{background:var(--card2)}
+.sr-dot{width:7px;height:7px;border-radius:50%;flex-shrink:0}
+.sr-name{font-size:13px;flex:1;line-height:1.3}
+.sr-city{font-size:10px;color:var(--muted)}
+
+/* ═══════════════════════════════════════════
+   MAIN LAYOUT
+═══════════════════════════════════════════ */
+.layout{flex:1;display:flex;overflow:hidden;position:relative}
+
+/* ═══════════════════════════════════════════
+   SIDEBAR — DRAWER on mobile
+═══════════════════════════════════════════ */
+.sidebar{
+  width:280px;flex-shrink:0;
+  background:var(--surface);border-right:1px solid var(--border);
+  display:flex;flex-direction:column;overflow:hidden;
+  transition:transform .28s cubic-bezier(.4,0,.2,1);
+  z-index:100;
+}
+.sidebar-head{
+  padding:10px 12px;border-bottom:1px solid var(--border);
+  display:flex;align-items:center;justify-content:space-between;flex-shrink:0;
+}
+.sidebar-title{font-size:10px;font-weight:700;color:var(--sub);text-transform:uppercase;letter-spacing:.6px}
+.cam-list{flex:1;overflow-y:auto;padding:6px;-webkit-overflow-scrolling:touch}
+
+/* Close button inside drawer */
+.drawer-close{
+  width:28px;height:28px;border-radius:7px;
+  background:var(--card2);border:none;color:var(--sub);
+  cursor:pointer;display:flex;align-items:center;justify-content:center;
+  font-size:14px;
+}
+
+/* Drawer overlay */
+.drawer-overlay{
+  position:fixed;inset:0;background:rgba(0,0,0,.5);
+  z-index:99;display:none;backdrop-filter:blur(2px);
+}
+
+/* ═══════════════════════════════════════════
+   CITY GROUP
+═══════════════════════════════════════════ */
+.city-header{
+  display:flex;align-items:center;gap:7px;
+  padding:8px 8px;margin-top:6px;
+  font-size:10px;font-weight:700;color:var(--sub);
+  text-transform:uppercase;letter-spacing:.5px;
+  cursor:pointer;border-radius:7px;transition:.15s;user-select:none;
+  -webkit-user-select:none;
+}
+.city-header:hover,.city-header:active{background:var(--card2)}
+.city-flag{font-size:14px;flex-shrink:0}
+.city-chevron{margin-left:auto;color:var(--muted);transition:transform .2s;font-size:10px}
+.city-chevron.collapsed{transform:rotate(-90deg)}
+.city-badge{font-size:9px;padding:1px 6px;border-radius:10px;font-family:'Space Mono',monospace}
+.badge-live{background:rgba(34,197,94,.15);color:var(--green)}
+.badge-web{background:rgba(59,130,246,.15);color:var(--blue)}
+.city-cams{display:flex;flex-direction:column;gap:2px;margin-bottom:2px}
+
+/* ═══════════════════════════════════════════
+   CAM ITEM
+═══════════════════════════════════════════ */
+.cam-item{
+  display:flex;align-items:center;gap:8px;
+  padding:9px 10px;border-radius:8px;cursor:pointer;
+  transition:.15s;border:1px solid transparent;
+  min-height:44px; /* touch target */
+}
+.cam-item:hover{background:var(--card);border-color:var(--border)}
+.cam-item.active{background:rgba(232,93,38,.1);border-color:rgba(232,93,38,.35)}
+.cam-dot{width:6px;height:6px;border-radius:50%;flex-shrink:0}
+.cam-dot.live{animation:blink 2s infinite}
+@keyframes blink{0%,100%{opacity:1}50%{opacity:.35}}
+.cam-name{font-size:11.5px;flex:1;line-height:1.3}
+.cam-type{font-size:8px;padding:2px 5px;border-radius:8px;flex-shrink:0;font-family:'Space Mono',monospace}
+.type-ptz{background:rgba(168,85,247,.15);color:#a855f7}
+.type-fix{background:rgba(99,102,241,.15);color:#6366f1}
+.type-web{background:rgba(59,130,246,.12);color:var(--blue)}
+
+/* ═══════════════════════════════════════════
+   MAIN VIEWER
+═══════════════════════════════════════════ */
+.viewer{flex:1;display:flex;flex-direction:column;overflow:hidden;min-width:0}
+
+/* TOOLBAR */
+.viewer-toolbar{
+  height:44px;background:var(--card);border-bottom:1px solid var(--border);
+  display:flex;align-items:center;padding:0 10px;gap:7px;flex-shrink:0;
+}
+.menu-btn{
+  width:32px;height:32px;border-radius:8px;
+  background:var(--card2);border:1px solid var(--border);
+  display:none;align-items:center;justify-content:center;
+  color:var(--sub);cursor:pointer;flex-shrink:0;font-size:15px;
+}
+.active-name{font-size:12px;font-weight:600;flex:1;display:flex;align-items:center;gap:7px;overflow:hidden;min-width:0}
+.active-name .dot{width:7px;height:7px;border-radius:50%;flex-shrink:0}
+.active-name span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.tbtn{
+  padding:5px 9px;border-radius:7px;font-size:10px;
+  font-family:'Sora',sans-serif;border:1px solid var(--border);
+  background:var(--card2);color:var(--sub);cursor:pointer;
+  transition:.15s;display:flex;align-items:center;gap:4px;
+  white-space:nowrap;flex-shrink:0;min-height:30px;
+}
+.tbtn:hover{border-color:var(--accent);color:var(--accent)}
+.tbtn.primary{background:var(--accent);color:#fff;border-color:var(--accent)}
+.tbtn.primary:hover,.tbtn.primary:active{background:#d44e1f}
+.stream-badge{
+  font-size:9px;padding:2px 6px;border-radius:10px;
+  font-family:'Space Mono',monospace;white-space:nowrap;flex-shrink:0;
+}
+.badge-hls{background:rgba(34,197,94,.12);color:var(--green);border:1px solid rgba(34,197,94,.2)}
+.badge-popup{background:rgba(59,130,246,.12);color:var(--blue);border:1px solid rgba(59,130,246,.2)}
+
+/* ═══════════════════════════════════════════
+   FRAME AREA
+═══════════════════════════════════════════ */
+.frame-area{flex:1;position:relative;overflow:hidden;background:#060810}
+
+/* PLACEHOLDER */
+.placeholder{
+  position:absolute;inset:0;display:flex;flex-direction:column;
+  align-items:center;justify-content:center;gap:14px;
+  z-index:20;text-align:center;padding:20px;overflow-y:auto;
+}
+.ph-icon{font-size:44px;opacity:.25}
+.ph-title{font-size:18px;font-weight:700;color:var(--muted)}
+.ph-sub{font-size:12px;color:var(--muted);max-width:320px;line-height:1.8}
+.ph-grid{display:grid;grid-template-columns:1fr 1fr;gap:7px;max-width:360px;width:100%;margin-top:4px}
+.ph-city{
+  background:var(--card);border:1px solid var(--border);
+  border-radius:10px;padding:10px 12px;cursor:pointer;
+  transition:.2s;display:flex;align-items:center;gap:7px;
+  font-size:11px;font-weight:600;min-height:44px;
+}
+.ph-city:hover,.ph-city:active{border-color:var(--accent);transform:translateY(-1px)}
+.ph-city .flag{font-size:16px}
+
+/* LOADING */
+.loading{position:absolute;inset:0;display:none;flex-direction:column;align-items:center;justify-content:center;gap:12px;z-index:15}
+.loading.show{display:flex}
+.spinner{width:36px;height:36px;border:3px solid var(--card2);border-top-color:var(--accent);border-radius:50%;animation:spin .8s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+.loading p{font-size:12px;color:var(--sub)}
+.loading small{font-size:10px;color:var(--muted);font-family:'Space Mono',monospace}
+
+/* HLS VIDEO */
+#hlsVideo{
+  width:100%;height:100%;display:none;
+  object-fit:contain;position:absolute;inset:0;z-index:5;background:#000;
+}
+
+/* VIDEO CONTROLS */
+.vid-controls{
+  position:absolute;bottom:0;left:0;right:0;
+  background:linear-gradient(transparent,rgba(0,0,0,.8));
+  padding:20px 12px 10px;display:flex;align-items:center;gap:7px;
+  opacity:0;transition:.2s;z-index:10;
+}
+.frame-area:hover .vid-controls,.vid-controls.visible{opacity:1}
+.vc-btn{
+  background:rgba(255,255,255,.15);border:none;color:#fff;
+  width:30px;height:30px;border-radius:7px;cursor:pointer;
+  display:flex;align-items:center;justify-content:center;
+  font-size:12px;transition:.15s;flex-shrink:0;
+}
+.vc-btn:hover,.vc-btn:active{background:var(--accent)}
+.vc-info{flex:1;font-family:'Space Mono',monospace;font-size:9px;color:rgba(255,255,255,.5);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.vc-quality{padding:2px 6px;border-radius:4px;background:rgba(232,93,38,.7);color:#fff;font-size:9px}
+
+/* Corner brackets */
+.corner{position:absolute;width:12px;height:12px;border-color:var(--accent);border-style:solid;pointer-events:none;z-index:12;opacity:.7}
+.corner.tl{top:7px;left:7px;border-width:2px 0 0 2px}
+.corner.tr{top:7px;right:7px;border-width:2px 2px 0 0}
+.corner.bl{bottom:7px;left:7px;border-width:0 0 2px 2px}
+.corner.br{bottom:7px;right:7px;border-width:0 2px 2px 0}
+
+/* Scanline */
+.scanline{position:absolute;inset:0;opacity:.025;background:repeating-linear-gradient(0deg,rgba(255,255,255,.1) 0,rgba(255,255,255,.1) 1px,transparent 1px,transparent 4px);pointer-events:none;z-index:11}
+
+/* ERROR */
+.vid-error{position:absolute;inset:0;display:none;flex-direction:column;align-items:center;justify-content:center;gap:12px;z-index:14;text-align:center;padding:20px}
+.vid-error.show{display:flex}
+.vid-error .icon{font-size:36px}
+.vid-error h3{font-size:14px;font-weight:700}
+.vid-error p{font-size:11px;color:var(--sub);line-height:1.7;max-width:300px}
+.vid-error a{color:var(--accent);text-decoration:none}
+
+/* ═══════════════════════════════════════════
+   STATS STRIP — bottom
+═══════════════════════════════════════════ */
+.stats-strip{
+  height:36px;
+  padding-bottom:var(--safe-bottom);
+  background:var(--surface);border-top:1px solid var(--border);
+  display:flex;align-items:center;padding-left:12px;padding-right:12px;gap:12px;flex-shrink:0;
+  overflow:hidden;
+}
+.si{display:flex;align-items:center;gap:5px;font-size:10px;color:var(--sub);white-space:nowrap}
+.si .dot{width:5px;height:5px;border-radius:50%;flex-shrink:0}
+.si strong{color:var(--text)}
+.stats-flag{margin-left:auto;font-size:10px;color:var(--muted)}
+
+/* ═══════════════════════════════════════════
+   TOAST
+═══════════════════════════════════════════ */
+.toast{
+  position:fixed;bottom:60px;right:16px;
+  background:var(--card2);border:1px solid var(--border);
+  border-radius:11px;padding:11px 14px;
+  display:flex;align-items:center;gap:9px;font-size:12px;
+  box-shadow:0 8px 28px rgba(0,0,0,.5);
+  transform:translateY(70px);opacity:0;
+  transition:.3s cubic-bezier(.34,1.56,.64,1);
+  z-index:9999;max-width:280px;
+}
+.toast.show{transform:translateY(0);opacity:1}
+.toast-close{margin-left:auto;color:var(--muted);cursor:pointer;font-size:15px;padding:0 2px}
+
+/* POPUP BLOCKED */
+.popup-warn{
+  position:fixed;top:62px;left:50%;
+  transform:translateX(-50%) translateY(-8px);
+  background:#12100a;border:1px solid var(--yellow);
+  border-radius:11px;padding:11px 15px;
+  display:flex;align-items:center;gap:9px;
+  font-size:12px;color:var(--text);
+  box-shadow:0 6px 20px rgba(0,0,0,.5);
+  opacity:0;pointer-events:none;transition:.3s;
+  z-index:9999;white-space:nowrap;max-width:calc(100vw - 32px);
+}
+.popup-warn.show{opacity:1;pointer-events:all;transform:translateX(-50%) translateY(0)}
+.popup-ok{
+  background:var(--yellow);color:#000;border:none;
+  border-radius:6px;padding:4px 9px;font-size:11px;font-weight:700;
+  cursor:pointer;font-family:'Sora',sans-serif;margin-left:4px;
+}
+
+/* ═══════════════════════════════════════════
+   SCROLLBAR
+═══════════════════════════════════════════ */
+::-webkit-scrollbar{width:3px}
+::-webkit-scrollbar-track{background:transparent}
+::-webkit-scrollbar-thumb{background:var(--card2);border-radius:4px}
+
+/* ═══════════════════════════════════════════
+   BOTTOM NAV (Mobile only)
+═══════════════════════════════════════════ */
+.bottom-nav{
+  display:none;
+  height:56px;
+  padding-bottom:var(--safe-bottom);
+  background:var(--surface);border-top:1px solid var(--border);
+  flex-shrink:0;z-index:50;
+}
+.bnav-inner{
+  display:flex;align-items:center;height:56px;
+}
+.bnav-item{
+  flex:1;display:flex;flex-direction:column;align-items:center;
+  justify-content:center;gap:3px;cursor:pointer;
+  padding:6px 4px;color:var(--muted);
+  transition:.15s;font-size:9px;font-weight:600;
+  text-transform:uppercase;letter-spacing:.4px;
+}
+.bnav-item svg,.bnav-item .bnav-icon{font-size:18px;line-height:1}
+.bnav-item.active{color:var(--accent)}
+.bnav-item.active .bnav-icon{filter:drop-shadow(0 0 6px rgba(232,93,38,.5))}
+
+/* ═══════════════════════════════════════════
+   RESPONSIVE — MOBILE BREAKPOINT
+═══════════════════════════════════════════ */
+@media(max-width:700px){
+  /* Show menu button in toolbar, hide bottom stats */
+  .menu-btn{display:flex !important}
+
+  /* Sidebar becomes a drawer */
+  .sidebar{
+    position:fixed;top:0;left:0;bottom:0;
+    transform:translateX(-100%);
+    box-shadow:6px 0 24px rgba(0,0,0,.5);
+    z-index:100;
+  }
+  .sidebar.open{transform:translateX(0)}
+  .drawer-overlay.open{display:block}
+
+  /* Drawer has top padding for notch */
+  .sidebar-head{padding-top:calc(10px + var(--safe-top))}
+
+  /* Viewer takes full width */
+  .viewer{width:100%}
+
+  /* Top stats strip hidden (shown in bottom nav) */
+  .stats-strip{display:none}
+
+  /* Bottom nav visible */
+  .bottom-nav{display:block}
+
+  /* Topbar adjustments */
+  .topbar-sub{display:none}
+
+  /* Smaller toolbar btns */
+  .tbtn span{display:none}
+  .tbtn{padding:5px 7px;min-width:30px;justify-content:center}
+
+  /* Stream badge hidden in mobile toolbar (shown elsewhere) */
+  .stream-badge{display:none !important}
+
+  /* Video controls always visible on touch */
+  .vid-controls{opacity:1 !important}
+
+  /* Placeholder grid single col on very small */
+  @media(max-width:360px){
+    .ph-grid{grid-template-columns:1fr}
+  }
+}
+
+/* Medium — tablet landscape */
+@media(min-width:701px) and (max-width:1024px){
+  .sidebar{width:220px}
+}
+
+/* Desktop — everything visible */
+@media(min-width:701px){
+  .menu-btn{display:none !important}
+  .bottom-nav{display:none !important}
+  .drawer-overlay{display:none !important}
+}
+</style>
+</head>
+<body>
+
+<!-- TOPBAR -->
+<header class="topbar">
+  <div class="logo">AT</div>
+  <div class="topbar-title">
+    <div class="live-dot"></div>ATCS Indonesia
+  </div>
+  <div class="topbar-clock" id="clock">--:--:--</div>
+  <div class="search-toggle" onclick="openSearch()" title="Cari kamera">
+    <svg width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.35-4.35"/></svg>
+  </div>
+</header>
+
+<!-- DRAWER OVERLAY -->
+<div class="drawer-overlay" id="drawerOverlay" onclick="closeSidebar()"></div>
+
+<div class="layout">
+
+  <!-- SIDEBAR / DRAWER -->
+  <div class="sidebar" id="sidebar">
+    <div class="sidebar-head">
+      <div class="sidebar-title">🎥 Kamera CCTV</div>
+      <div style="display:flex;align-items:center;gap:8px">
+        <div style="font-size:9px;color:var(--muted);font-family:'Space Mono',monospace" id="totalCount"></div>
+        <button class="drawer-close" onclick="closeSidebar()" id="drawerCloseBtn">✕</button>
+      </div>
+    </div>
+    <div class="cam-list" id="camList"></div>
+  </div>
+
+  <!-- VIEWER -->
+  <div class="viewer">
+    <div class="viewer-toolbar">
+      <!-- Mobile: hamburger menu -->
+      <div class="menu-btn" id="menuBtn" onclick="openSidebar()">☰</div>
+      <div class="active-name" id="activeLabel">
+        <div class="dot" id="activeDot" style="background:var(--muted)"></div>
+        <span id="activeLabelText" style="color:var(--muted)">Pilih kamera</span>
+      </div>
+      <div class="stream-badge badge-hls" id="streamBadge" style="display:none">🔴 HLS</div>
+      <button class="tbtn" id="reloadBtn" style="display:none" onclick="reload()">
+        <svg width="11" height="11" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><polyline points="23 4 23 10 17 10"/><path d="M20.49 15a9 9 0 11-2.12-9.36L23 10"/></svg>
+        <span>Refresh</span>
+      </button>
+      <button class="tbtn primary" id="openBtn" style="display:none" onclick="openExternal()">
+        <svg width="11" height="11" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M18 13v6a2 2 0 01-2 2H5a2 2 0 01-2-2V8a2 2 0 012-2h6"/><polyline points="15 3 21 3 21 9"/><line x1="10" y1="14" x2="21" y2="3"/></svg>
+        <span>Website</span>
+      </button>
+    </div>
+
+    <div class="frame-area" id="frameArea" ontouchstart="handleTouchStart(event)" ontouchend="handleTouchEnd(event)">
+      <div class="corner tl"></div><div class="corner tr"></div>
+      <div class="corner bl"></div><div class="corner br"></div>
+      <div class="scanline"></div>
+
+      <!-- Placeholder -->
+      <div class="placeholder" id="placeholder">
+        <div class="ph-icon">🗺️</div>
+        <div class="ph-title">ATCS Indonesia</div>
+        <div class="ph-sub">Pilih kamera dari daftar kota. Ikon 🟢 mendukung <strong style="color:var(--green)">stream langsung</strong> via HLS.</div>
+        <div class="ph-grid" id="cityShortcuts"></div>
+      </div>
+
+      <!-- Loading -->
+      <div class="loading" id="loadingEl">
+        <div class="spinner"></div>
+        <p>Menghubungkan ke stream…</p>
+        <small id="loadingCamName"></small>
+      </div>
+
+      <!-- Error -->
+      <div class="vid-error" id="errorEl">
+        <div class="icon">📡</div>
+        <h3>Stream Tidak Tersedia</h3>
+        <p>Kamera mungkin offline atau server memblokir akses publik.<br>
+        Coba buka langsung:<br>
+        <a id="errorLink" href="#" target="_blank">Website Resmi ATCS ↗</a></p>
+      </div>
+
+      <!-- HLS Video -->
+      <video id="hlsVideo" controls playsinline></video>
+
+      <!-- Video Controls -->
+      <div class="vid-controls" id="vidControls">
+        <button class="vc-btn" id="muteBtn" onclick="toggleMute()">🔇</button>
+        <button class="vc-btn" onclick="goFullscreen()">⛶</button>
+        <div class="vc-info" id="streamUrl"></div>
+        <div class="vc-quality">HLS</div>
+      </div>
+    </div>
+
+    <!-- STATS STRIP (desktop only) -->
+    <div class="stats-strip">
+      <div class="si"><div class="dot" style="background:var(--green)"></div><strong id="countLive">0</strong> HLS Live</div>
+      <div class="si"><div class="dot" style="background:var(--blue)"></div><strong id="countWeb">0</strong> Via Website</div>
+      <div class="si"><div class="dot" style="background:var(--yellow)"></div>Kota: <strong id="countCity">0</strong></div>
+      <div class="stats-flag">🇮🇩 ATCS Multi-Kota</div>
+    </div>
+  </div>
+</div>
+
+<!-- BOTTOM NAV (mobile only) -->
+<div class="bottom-nav">
+  <div class="bnav-inner">
+    <div class="bnav-item active" id="bnavCamera" onclick="showViewer()">
+      <span class="bnav-icon">📹</span>
+      <span>Live</span>
+    </div>
+    <div class="bnav-item" id="bnavList" onclick="openSidebar()">
+      <span class="bnav-icon">☰</span>
+      <span>Kamera</span>
+    </div>
+    <div class="bnav-item" id="bnavRefresh" onclick="reload()">
+      <span class="bnav-icon">🔄</span>
+      <span>Refresh</span>
+    </div>
+    <div class="bnav-item" id="bnavWeb" onclick="openExternal()">
+      <span class="bnav-icon">🌐</span>
+      <span>Website</span>
+    </div>
+  </div>
+</div>
+
+<!-- SEARCH OVERLAY -->
+<div class="search-overlay" id="searchOverlay" onclick="closeSearchIfOutside(event)">
+  <div class="search-inner" onclick="event.stopPropagation()">
+    <div class="search-row">
+      <div class="search-input-wrap">
+        <svg width="13" height="13" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.35-4.35"/></svg>
+        <input type="text" id="searchInput" placeholder="Cari kamera atau kota…" oninput="doSearch(this.value)" autofocus>
+      </div>
+      <span class="search-cancel" onclick="closeSearch()">Batal</span>
+    </div>
+    <div class="search-results" id="searchResults"></div>
+  </div>
+</div>
+
+<!-- TOAST -->
+<div class="toast" id="toast">
+  <span id="toastIcon">📹</span>
+  <div style="flex:1"><div id="toastTitle" style="font-weight:600;font-size:12px"></div><div id="toastSub" style="font-size:11px;color:var(--sub);margin-top:2px"></div></div>
+  <span class="toast-close" onclick="hideToast()">✕</span>
+</div>
+
+<!-- POPUP BLOCKED WARNING -->
+<div class="popup-warn" id="popupWarn">
+  🚫 <span>Popup diblokir browser — izinkan popup lalu coba lagi.</span>
+  <button class="popup-ok" onclick="document.getElementById('popupWarn').classList.remove('show')">OK</button>
+</div>
+
+<script>
+// ─────────────────────────────────────────────
+// DATA KAMERA
+// ─────────────────────────────────────────────
+const cities = [
+  {
+    id: 'tasikmalaya',
+    name: 'Tasikmalaya',
+    province: 'Jawa Barat',
+    flag: '🟢',
+    website: 'https://atcs.tasikmalayakota.go.id',
+    mode: 'hls',
+    color: '#22c55e',
+    cameras: [
+      { name:'Simpang Jati',                          type:'PTZ', stream:'https://atcs.tasikmalayakota.go.id/camera/jati.m3u8' },
+      { name:'Simpang Lima',                           type:'PTZ', stream:'https://atcs.tasikmalayakota.go.id/camera/simpanglima.m3u8' },
+      { name:'Simpang Mitra Batik',                    type:'PTZ', stream:'https://atcs.tasikmalayakota.go.id/camera/mitrabatik.m3u8' },
+      { name:'Simpang Bojong Jengkol Arah Leuwidahu',     type:'PTZ', stream:'https://atcs.tasikmalayakota.go.id/camera/bojongjengkolarahleuwidahu.m3u8' },
+      { name:'Simpang Rancabango',                     type:'PTZ', stream:'https://atcs.tasikmalayakota.go.id/camera/rancabangoptz.m3u8' },
+      { name:'Simpang Cimulu',                         type:'PTZ', stream:'https://atcs.tasikmalayakota.go.id/camera/cimulu.m3u8' },
+      { name:'Simpang Masjid Agung',                   type:'PTZ', stream:'https://atcs.tasikmalayakota.go.id/camera/masjidagungptz.m3u8' },
+      { name:'Simpang Bojong Jengkol Arah Wasita',      type:'PTZ', stream:'https://atcs.tasikmalayakota.go.id/camera/bojongjengkolarahwasita.m3u8' },
+      { name:'Simpang Nagarawangi',                    type:'PTZ', stream:'https://atcs.tasikmalayakota.go.id/camera/nagarawangi.m3u8' },
+      { name:'Simpang Alun-alun Arah Sutisna Senjaya',          type:'PTZ', stream:'https://atcs.tasikmalayakota.go.id/camera/alunalunarahsutsen.m3u8' },
+      { name:'Simpang Alun-alun arah otista',          type:'PTZ', stream:'https://atcs.tasikmalayakota.go.id/camera/alunalunarahotista.m3u8' },
+      { name:'Simpang Rancabango Arah Letnan Harun',          type:'PTZ', stream:'https://atcs.tasikmalayakota.go.id/camera/rancabangoarahletnanharun.m3u8' },
+      { name:'Simpang Pataruman PTZ',                  type:'PTZ', stream:'https://atcs.tasikmalayakota.go.id/camera/patarumanptz.m3u8' },
+      { name:'Simpang Panyerutan PTZ',                 type:'PTZ', stream:'https://atcs.tasikmalayakota.go.id/camera/panyerutanptz.m3u8' },
+      { name:'Simpang Paseh',                          type:'PTZ', stream:'https://atcs.tasikmalayakota.go.id/camera/pasehptz.m3u8' },
+      { name:'Karang Resik',                           type:'PTZ', stream:'https://atcs.tasikmalayakota.go.id/camera/bataskotaciamis.m3u8' },
+      { name:'Simpang Gunung Sabeulah',                type:'PTZ', stream:'https://atcs.tasikmalayakota.go.id/camera/gunungsabeulah.m3u8' },
+      { name:'Batas Kota — Arah Bandung',              type:'PTZ', stream:'https://atcs.tasikmalayakota.go.id/camera/bataskotaarahbandung.m3u8' },
+      { name:'Wasita Kusuma — Arah Bandung',           type:'FIX', stream:'https://atcs.tasikmalayakota.go.id/camera/wasitakusumaarahbandung.m3u8' },
+      { name:'Simpang Cibogor — Arah Sutisna',         type:'FIX', stream:'https://atcs.tasikmalayakota.go.id/camera/cibogorarahsutsen.m3u8' },
+      { name:'Simpang Cibogor — Arah M. Hatta',        type:'FIX', stream:'https://atcs.tasikmalayakota.go.id/camera/cibogorarahmhatta.m3u8' },
+      { name:'Simpang Cibogor — Arah Ciamis',          type:'FIX', stream:'https://atcs.tasikmalayakota.go.id/camera/cibogorarahciamis.m3u8' },
+
+    ]
+  },
+  {
+    id: 'Bandung',
+    name: 'GD, Arah Timur (Bandung)',
+    province: 'Jawa Barat',
+    flag: '🔵',
+    website: 'https://atcs-dishub.bandung.go.id:1990/GedeTim/stream.m3u8',
+    mode: 'popup',
+    color: '#3b82f6',
+    cameras: [
+      { name:'Gedebage - Arah Timur',    type:'WEB'},
+  ]
+  },
+{
+  id: 'Bandungs',
+    name: 'GD, Arah  Barat (Bandung)',
+    province: 'Jawa Barat',
+    flag: '🔵',
+    website: 'https://atcs-dishub.bandung.go.id:1990/GedeBar/stream.m3u8',
+    mode: 'popup',
+    color: '#3b82f6',
+    cameras: [
+      { name:'Gedebage - Arah Barat',    type:'WEB' },
+  ]
+  },
+
+
+  {
+    id: 'semarang',
+    name: 'Semarang',
+    province: 'Jawa Tengah',
+    flag: '🔵',
+    website: 'https://pantausemar.semarangkota.go.id/?cctv_category_id=fc3ed271-787c-4191-a7dd-fc84314a9f71',
+    mode: 'hls',
+    color: '#6366f1',
+    cameras: [
+      { name:'Bawah Tol X3W_IN', type:'PTZ', stream:'https://livepantau.semarangkota.go.id/9f4371fe-1526-4698-9832-ee02cba1975d/video1_stream.m3u8' },
+      { name:'Tilik Semar — Titik 02', type:'WEB' },
+      { name:'Tilik Semar — Titik 03', type:'WEB' },
+      { name:'Tilik Semar — Titik 04', type:'WEB' },
+      { name:'Tilik Semar — Titik 05', type:'WEB' },
+      { name:'Tilik Semar — Titik 06', type:'WEB' },
+      { name:'Tilik Semar — Titik 07', type:'WEB' },
+      { name:'Tilik Semar — Titik 08', type:'WEB' },
+    ]
+  },
+  {
+    id: 'yogyakarta',
+    name: 'Yogyakarta',
+    province: 'DI Yogyakarta',
+    flag: '🔵',
+    website: 'https://cctv.jogjakota.go.id',
+    mode: 'popup',
+    color: '#f59e0b',
+    cameras: [
+      { name:'CCTV Malioboro', type:'WEB' },
+      { name:'CCTV Tugu Jogja', type:'WEB' },
+      { name:'CCTV Simpang Pingit', type:'WEB' },
+      { name:'CCTV Jl. Solo', type:'WEB' },
+      { name:'CCTV Jl. Magelang', type:'WEB' },
+    ]
+  },
+  {
+    id: 'medan',
+    name: 'Medan',
+    province: 'Sumatera Utara',
+    flag: '🔵',
+    website: 'https://atcsdishub.medan.go.id',
+    mode: 'popup',
+    color: '#ec4899',
+    cameras: [
+      { name:'ATCS Medan — Simpang 01', type:'WEB' },
+      { name:'ATCS Medan — Simpang 02', type:'WEB' },
+      { name:'ATCS Medan — Simpang 03', type:'WEB' },
+      { name:'ATCS Medan — Simpang 04', type:'WEB' },
+    ]
+  },
+  {
+    id: 'malang',
+    name: 'Malang',
+    province: 'Jawa Timur',
+    flag: '🔵',
+    website: 'http://cctv.malangkota.go.id/cameras_dua',
+    mode: 'popup',
+    color: '#14b8a6',
+    cameras: [
+      { name:'CCTV Malang — Kamera 01', type:'WEB' },
+      { name:'CCTV Malang — Kamera 02', type:'WEB' },
+      { name:'CCTV Malang — Kamera 03', type:'WEB' },
+      { name:'CCTV Malang — Kamera 04', type:'WEB' },
+    ]
+  },
+  {
+    id: 'banjarmasin',
+    name: 'Banjarmasin',
+    province: 'Kalimantan Selatan',
+    flag: '🔵',
+    website: 'https://atcs.banjarmasinkota.go.id',
+    mode: 'popup',
+    color: '#a855f7',
+    cameras: [
+      { name:'ATCS Banjarmasin — Titik 01', type:'WEB' },
+      { name:'ATCS Banjarmasin — Titik 02', type:'WEB' },
+      { name:'ATCS Banjarmasin — Titik 03', type:'WEB' },
+    ]
+  },
+  {
+    id: 'bandaaceh',
+    name: 'Banda Aceh',
+    province: 'Aceh',
+    flag: '🔵',
+    website: 'https://cctv.bandaacehkota.go.id',
+    mode: 'popup',
+    color: '#ef4444',
+    cameras: [
+      { name:'CCTV Banda Aceh — Simpang 01', type:'WEB' },
+      { name:'CCTV Banda Aceh — Simpang 02', type:'WEB' },
+      { name:'CCTV Banda Aceh — Simpang 03', type:'WEB' },
+    ]
+  },
+  {
+    id: 'banyumas',
+    name: 'Banyumas',
+    province: 'Jawa Tengah',
+    flag: '🔵',
+    website: 'http://atcs.banyumaskab.go.id',
+    mode: 'popup',
+    color: '#f97316',
+    cameras: [
+      { name:'ATCS Banyumas — Purwokerto 01', type:'WEB' },
+      { name:'ATCS Banyumas — Purwokerto 02', type:'WEB' },
+      { name:'ATCS Banyumas — Purwokerto 03', type:'WEB' },
+    ]
+  },
+  {
+    id: 'denpasar',
+    name: 'Denpasar',
+    province: 'Bali',
+    flag: '🔵',
+    website: 'http://atcs.denpasarkota.go.id',
+    mode: 'popup',
+    color: '#06b6d4',
+    cameras: [
+      { name:'ATCS Denpasar — Simpang 01', type:'WEB' },
+      { name:'ATCS Denpasar — Simpang 02', type:'WEB' },
+      { name:'ATCS Denpasar — Simpang 03', type:'WEB' },
+    ]
+  },
+];
+
+// ─────────────────────────────────────────────
+// STATE
+// ─────────────────────────────────────────────
+let hlsInstance = null;
+let currentCam = null;
+let currentCity = null;
+let popupRef = null;
+let loadTimer = null;
+
+// ─────────────────────────────────────────────
+// SIDEBAR DRAWER
+// ─────────────────────────────────────────────
+function openSidebar() {
+  document.getElementById('sidebar').classList.add('open');
+  document.getElementById('drawerOverlay').classList.add('open');
+  document.body.style.overflow = 'hidden';
+  // Show close btn on mobile
+  const isMobile = window.innerWidth <= 700;
+  document.getElementById('drawerCloseBtn').style.display = isMobile ? 'flex' : 'none';
+}
+function closeSidebar() {
+  document.getElementById('sidebar').classList.remove('open');
+  document.getElementById('drawerOverlay').classList.remove('open');
+  document.body.style.overflow = '';
+}
+function showViewer() {
+  document.getElementById('bnavCamera').classList.add('active');
+  document.getElementById('bnavList').classList.remove('active');
+}
+
+// Desktop: always show drawer close as hidden
+function initSidebarMode() {
+  const isMobile = window.innerWidth <= 700;
+  document.getElementById('drawerCloseBtn').style.display = isMobile ? 'flex' : 'none';
+}
+
+// ─────────────────────────────────────────────
+// SEARCH
+// ─────────────────────────────────────────────
+let allCamItems = []; // flat list for search
+
+function openSearch() {
+  document.getElementById('searchOverlay').classList.add('open');
+  setTimeout(() => document.getElementById('searchInput').focus(), 100);
+  renderSearchResults('');
+}
+function closeSearch() {
+  document.getElementById('searchOverlay').classList.remove('open');
+  document.getElementById('searchInput').value = '';
+}
+function closeSearchIfOutside(e) {
+  if (e.target === document.getElementById('searchOverlay')) closeSearch();
+}
+
+function renderSearchResults(q) {
+  const container = document.getElementById('searchResults');
+  container.innerHTML = '';
+  q = q.toLowerCase().trim();
+
+  let shown = 0;
+  cities.forEach(city => {
+    city.cameras.forEach(cam => {
+      if (!q || cam.name.toLowerCase().includes(q) || city.name.toLowerCase().includes(q)) {
+        const item = document.createElement('div');
+        item.className = 'search-result-item';
+        const dotColor = city.mode === 'hls' ? '#22c55e' : '#3b82f6';
+        item.innerHTML = `
+          <div class="sr-dot" style="background:${dotColor}"></div>
+          <div style="flex:1;min-width:0">
+            <div class="sr-name">${cam.name}</div>
+            <div class="sr-city">${city.flag} ${city.name} · ${city.province}</div>
+          </div>
+          <div class="cam-type ${cam.type==='PTZ'?'type-ptz':cam.type==='FIX'?'type-fix':'type-web'}">${cam.type}</div>
+        `;
+        item.onclick = () => {
+          closeSearch();
+          closeSidebar();
+          const sidebarItem = document.querySelector(`[data-city-id="${city.id}"][data-name="${cam.name}"]`);
+          if (sidebarItem) {
+            selectCam(city, cam, sidebarItem);
+            // Expand city in sidebar
+            const body = document.querySelector(`[data-city-body="${city.id}"]`);
+            if (body && body.style.display === 'none') {
+              const hdr = document.querySelector(`.city-header[data-city-id="${city.id}"]`);
+              if (hdr) toggleCity(hdr);
+            }
+          }
+        };
+        container.appendChild(item);
+        shown++;
+      }
+    });
+  });
+
+  if (shown === 0 && q) {
+    container.innerHTML = '<div style="text-align:center;padding:20px;color:var(--muted);font-size:12px">Tidak ditemukan kamera untuk "' + q + '"</div>';
+  }
+}
+
+function doSearch(val) {
+  renderSearchResults(val);
+  // Also filter sidebar list
+  const q = val.toLowerCase();
+  cities.forEach(city => {
+    const body = document.querySelector(`[data-city-body="${city.id}"]`);
+    const hdr  = document.querySelector(`.city-header[data-city-id="${city.id}"]`);
+    let any = false;
+    if (body) {
+      body.querySelectorAll('.cam-item').forEach(el => {
+        const show = !q || el.dataset.name.toLowerCase().includes(q) || city.name.toLowerCase().includes(q);
+        el.style.display = show ? 'flex' : 'none';
+        if (show) any = true;
+      });
+      if (q) {
+        if (hdr) hdr.style.display = any ? 'flex' : 'none';
+        body.style.display = any ? 'flex' : 'none';
+      } else {
+        if (hdr) hdr.style.display = 'flex';
+        body.style.display = 'flex';
+      }
+    }
+  });
+}
+
+// ─────────────────────────────────────────────
+// BUILD SIDEBAR
+// ─────────────────────────────────────────────
+function buildSidebar() {
+  const list = document.getElementById('camList');
+  let totalLive = 0, totalWeb = 0;
+
+  cities.forEach(city => {
+    const hdr = document.createElement('div');
+    hdr.className = 'city-header';
+    hdr.dataset.cityId = city.id;
+    const badgeClass = city.mode === 'hls' ? 'badge-live' : 'badge-web';
+    const badgeText  = city.mode === 'hls' ? 'HLS' : 'Web';
+    hdr.innerHTML = `
+      <span class="city-flag">${city.flag}</span>
+      <span style="flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${city.name}</span>
+      <span class="city-badge ${badgeClass}">${badgeText}</span>
+      <span class="city-chevron">▾</span>
+    `;
+    hdr.onclick = () => toggleCity(hdr);
+    list.appendChild(hdr);
+
+    const body = document.createElement('div');
+    body.className = 'city-cams';
+    body.dataset.cityBody = city.id;
+    city.cameras.forEach(cam => {
+      const item = document.createElement('div');
+      item.className = 'cam-item';
+      item.dataset.name = cam.name;
+      item.dataset.cityId = city.id;
+      const dotColor = city.mode === 'hls' ? '#22c55e' : '#3b82f6';
+      const typeClass = cam.type === 'PTZ' ? 'type-ptz' : cam.type === 'FIX' ? 'type-fix' : 'type-web';
+      item.innerHTML = `
+        <div class="cam-dot ${city.mode==='hls'?'live':''}" style="background:${dotColor};box-shadow:0 0 5px ${dotColor}66"></div>
+        <div class="cam-name">${cam.name}</div>
+        <div class="cam-type ${typeClass}">${cam.type}</div>
+      `;
+      item.onclick = () => {
+        selectCam(city, cam, item);
+        closeSidebar();
+        document.getElementById('bnavCamera').classList.add('active');
+        document.getElementById('bnavList').classList.remove('active');
+      };
+      body.appendChild(item);
+    });
+    list.appendChild(body);
+
+    if (city.mode === 'hls') totalLive += city.cameras.filter(c => c.stream).length;
+    else totalWeb += city.cameras.length;
+  });
+
+  document.getElementById('countLive').textContent = totalLive;
+  document.getElementById('countWeb').textContent = totalWeb;
+  document.getElementById('countCity').textContent = cities.length;
+  document.getElementById('totalCount').textContent = (totalLive + totalWeb) + ' kamera';
+
+  buildCityShortcuts();
+}
+
+function buildCityShortcuts() {
+  const grid = document.getElementById('cityShortcuts');
+  cities.slice(0, 6).forEach(city => {
+    const btn = document.createElement('div');
+    btn.className = 'ph-city';
+    btn.innerHTML = `<span class="flag">${city.flag}</span><span style="flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${city.name}</span>`;
+    btn.onclick = () => {
+      const firstCam = city.cameras[0];
+      const item = document.querySelector(`[data-city-id="${city.id}"][data-name="${firstCam.name}"]`);
+      if (item) selectCam(city, firstCam, item);
+      const hdr = document.querySelector(`.city-header[data-city-id="${city.id}"]`);
+      const body = document.querySelector(`[data-city-body="${city.id}"]`);
+      if (body && body.style.display === 'none' && hdr) toggleCity(hdr);
+    };
+    grid.appendChild(btn);
+  });
+}
+
+function toggleCity(hdr) {
+  const body = document.querySelector(`[data-city-body="${hdr.dataset.cityId}"]`);
+  const chev = hdr.querySelector('.city-chevron');
+  const hidden = body.style.display === 'none';
+  body.style.display = hidden ? 'flex' : 'none';
+  chev.classList.toggle('collapsed', !hidden);
+}
+
+// ─────────────────────────────────────────────
+// SELECT CAMERA
+// ─────────────────────────────────────────────
+function selectCam(city, cam, itemEl) {
+  currentCam = cam;
+  currentCity = city;
+
+  document.querySelectorAll('.cam-item').forEach(el => el.classList.remove('active'));
+  if (itemEl) itemEl.classList.add('active');
+
+  document.getElementById('activeLabelText').textContent = `${city.name} — ${cam.name}`;
+  document.getElementById('activeDot').style.background = city.mode === 'hls' ? 'var(--green)' : 'var(--blue)';
+  document.getElementById('activeDot').style.boxShadow = city.mode === 'hls' ? '0 0 6px var(--green)' : 'none';
+  document.getElementById('reloadBtn').style.display = 'flex';
+  document.getElementById('openBtn').style.display = 'flex';
+
+  const badge = document.getElementById('streamBadge');
+  badge.style.display = 'flex';
+  if (city.mode === 'hls' && cam.stream) {
+    badge.className = 'stream-badge badge-hls';
+    badge.textContent = '🔴 HLS';
+    loadHLS(cam, city);
+  } else {
+    badge.className = 'stream-badge badge-popup';
+    badge.textContent = '🌐 Web';
+    openPopup(city, cam);
+  }
+}
+
+// ─────────────────────────────────────────────
+// HLS PLAYER
+// ─────────────────────────────────────────────
+function loadHLS(cam, city) {
+  hidePlaceholder();
+  showLoading(cam.name);
+  hideError();
+
+  const video = document.getElementById('hlsVideo');
+  video.style.display = 'none';
+  document.getElementById('streamUrl').textContent = cam.stream;
+
+  if (hlsInstance) { hlsInstance.destroy(); hlsInstance = null; }
+  video.src = '';
+  clearTimeout(loadTimer);
+
+  if (Hls.isSupported()) {
+    const hls = new Hls({ lowLatencyMode: true, manifestLoadingTimeOut: 12000 });
+    hlsInstance = hls;
+    hls.loadSource(cam.stream);
+    hls.attachMedia(video);
+    hls.on(Hls.Events.MANIFEST_PARSED, () => {
+      clearTimeout(loadTimer);
+      hideLoading();
+      video.style.display = 'block';
+      video.play().catch(() => {});
+    });
+    hls.on(Hls.Events.ERROR, (e, data) => {
+      if (data.fatal) { clearTimeout(loadTimer); hideLoading(); showError(city.website); }
+    });
+    loadTimer = setTimeout(() => { hideLoading(); showError(city.website); }, 16000);
+  } else if (video.canPlayType('application/vnd.apple.mpegurl')) {
+    video.src = cam.stream;
+    video.style.display = 'block';
+    hideLoading();
+    video.play().catch(() => showError(city.website));
+  } else {
+    hideLoading();
+    showError(city.website);
+  }
+}
+
+// ─────────────────────────────────────────────
+// POPUP
+// ─────────────────────────────────────────────
+function openPopup(city, cam) {
+  hidePlaceholder();
+  hideLoading();
+  hideError();
+  const video = document.getElementById('hlsVideo');
+  video.style.display = 'none';
+
+  const pw = 960, ph = 720;
+  const left = Math.round(screen.width / 2 - pw / 2);
+  const top  = Math.round(screen.height / 2 - ph / 2);
+  const features = `width=${pw},height=${ph},left=${left},top=${top},resizable=yes,scrollbars=yes,toolbar=no,menubar=no,location=no`;
+
+  if (popupRef && !popupRef.closed) {
+    popupRef.location.href = city.website;
+    popupRef.focus();
+  } else {
+    popupRef = window.open(city.website, 'atcs_id', features);
+  }
+
+  if (!popupRef || popupRef.closed || typeof popupRef.closed === 'undefined') {
+    document.getElementById('popupWarn').classList.add('show');
+    setTimeout(() => document.getElementById('popupWarn').classList.remove('show'), 6000);
+    showError(city.website);
+    return;
+  }
+  popupRef.focus();
+  showPopupInfo(city, cam);
+  showToast('🌐', `${city.name} — ${cam.name}`, `Popup ATCS ${city.name} dibuka`);
+}
+
+function showPopupInfo(city, cam) {
+  const frameArea = document.getElementById('frameArea');
+  let info = document.getElementById('popupInfo');
+  if (!info) {
+    info = document.createElement('div');
+    info.id = 'popupInfo';
+    info.style.cssText = 'position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;z-index:6;text-align:center;padding:20px;overflow-y:auto;';
+    frameArea.appendChild(info);
+  }
+  info.style.display = 'flex';
+  info.innerHTML = `
+    <div style="font-size:44px">${city.flag}</div>
+    <div style="font-size:17px;font-weight:700;color:var(--text)">${city.name}</div>
+    <div style="font-size:12px;color:var(--sub);max-width:300px;line-height:1.7">
+      Live stream ATCS <strong>${city.name}</strong> ditampilkan di popup.<br>
+      Kamera: <strong style="color:var(--blue)">${cam.name}</strong>
+    </div>
+    <div style="background:var(--card);border:1px solid var(--border);border-radius:10px;padding:9px 14px;font-size:11px;color:var(--sub);display:flex;align-items:center;gap:7px">
+      <span>🔗</span>
+      <a href="${city.website}" target="_blank" style="color:var(--accent);text-decoration:none">${city.website.replace('https://','').replace('http://','').split('/')[0]}</a>
+    </div>
+    <button onclick="openPopup(currentCity, currentCam)" style="padding:9px 20px;background:var(--blue);color:#fff;border:none;border-radius:9px;font-size:12px;font-family:'Sora',sans-serif;font-weight:600;cursor:pointer;min-height:44px">
+      Buka Ulang Popup
+    </button>
+  `;
+}
+
+// ─────────────────────────────────────────────
+// HELPERS
+// ─────────────────────────────────────────────
+function hidePlaceholder() {
+  document.getElementById('placeholder').style.display = 'none';
+  const pi = document.getElementById('popupInfo');
+  if (pi) pi.style.display = 'none';
+}
+function showLoading(n) {
+  const l = document.getElementById('loadingEl');
+  l.classList.add('show');
+  document.getElementById('loadingCamName').textContent = n || '';
+}
+function hideLoading() { document.getElementById('loadingEl').classList.remove('show'); }
+function showError(link) {
+  const e = document.getElementById('errorEl');
+  e.classList.add('show');
+  document.getElementById('errorLink').href = link || '#';
+}
+function hideError() { document.getElementById('errorEl').classList.remove('show'); }
+
+function reload() {
+  if (!currentCam || !currentCity) return;
+  if (currentCity.mode === 'hls' && currentCam.stream) loadHLS(currentCam, currentCity);
+  else openPopup(currentCity, currentCam);
+}
+function openExternal() {
+  if (currentCity) window.open(currentCity.website, '_blank');
+}
+function toggleMute() {
+  const v = document.getElementById('hlsVideo');
+  v.muted = !v.muted;
+  document.getElementById('muteBtn').textContent = v.muted ? '🔇' : '🔊';
+}
+function goFullscreen() {
+  const fa = document.getElementById('frameArea');
+  if (fa.requestFullscreen) fa.requestFullscreen();
+  else if (fa.webkitRequestFullscreen) fa.webkitRequestFullscreen();
+}
+
+// ─────────────────────────────────────────────
+// TOUCH — tap to show/hide controls
+// ─────────────────────────────────────────────
+let touchStartX = 0, touchStartY = 0;
+function handleTouchStart(e) {
+  touchStartX = e.touches[0].clientX;
+  touchStartY = e.touches[0].clientY;
+}
+function handleTouchEnd(e) {
+  const dx = Math.abs(e.changedTouches[0].clientX - touchStartX);
+  const dy = Math.abs(e.changedTouches[0].clientY - touchStartY);
+  if (dx < 10 && dy < 10) {
+    // Tap — toggle controls visibility
+    const vc = document.getElementById('vidControls');
+    vc.classList.toggle('visible');
+    if (vc.classList.contains('visible')) {
+      clearTimeout(vc._hideTimer);
+      vc._hideTimer = setTimeout(() => vc.classList.remove('visible'), 3000);
+    }
+  }
+}
+
+// ─────────────────────────────────────────────
+// TOAST
+// ─────────────────────────────────────────────
+let toastTimer;
+function showToast(icon, title, sub) {
+  document.getElementById('toastIcon').textContent = icon;
+  document.getElementById('toastTitle').textContent = title;
+  document.getElementById('toastSub').textContent = sub;
+  const t = document.getElementById('toast');
+  t.classList.add('show');
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => t.classList.remove('show'), 3500);
+}
+function hideToast() { clearTimeout(toastTimer); document.getElementById('toast').classList.remove('show'); }
+
+// ─────────────────────────────────────────────
+// CLOCK
+// ─────────────────────────────────────────────
+function tick() {
+  document.getElementById('clock').textContent = new Date().toLocaleTimeString('id-ID', { hour12: false });
+}
+tick(); setInterval(tick, 1000);
+
+// ESC / back
+document.addEventListener('keydown', e => {
+  if (e.key === 'Escape') {
+    if (document.getElementById('searchOverlay').classList.contains('open')) closeSearch();
+    else if (document.getElementById('sidebar').classList.contains('open')) closeSidebar();
+    else if (popupRef && !popupRef.closed) popupRef.close();
+  }
+});
+
+// Resize handler
+window.addEventListener('resize', () => {
+  initSidebarMode();
+  // On desktop, ensure sidebar is visible (not drawer-mode)
+  if (window.innerWidth > 700) {
+    document.getElementById('sidebar').classList.remove('open');
+    document.getElementById('drawerOverlay').classList.remove('open');
+  }
+});
+
+// ─────────────────────────────────────────────
+// INIT
+// ─────────────────────────────────────────────
+buildSidebar();
+initSidebarMode();
+</script>
+</body>
+</html>
