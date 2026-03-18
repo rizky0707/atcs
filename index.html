@@ -569,6 +569,49 @@ body{font-family:'Sora',sans-serif;background:var(--bg);color:var(--text);displa
 // DATA KAMERA
 // ─────────────────────────────────────────────
 const cities = [
+
+{
+    id: 'cianjur',
+    name: 'Cianjur',
+    province: 'Jawa Barat',
+    flag: '🟢',
+    website: 'https://atcs.cianjurkab.go.id',
+    mode: 'hls',
+    color: '#22c55e',
+    cameras: [
+      { name:'Simpang 4 Bojong PTZ 2 ', type:'PTZ', stream:'https://atcs.cianjurkab.go.id:5443/LieApp/streams/xn14eApg5Xms1761841457849.m3u8' },
+      { name:'Simpang 4 Bojong  PTZ 1', type:'PTZ', stream:'https://atcs.cianjurkab.go.id:5443/LieApp/streams/SP_4_Bojong.m3u8' },
+      { name:'Pasar Ciranjang', type:'PTZ', stream:'https://atcs.cianjurkab.go.id:5443/LieApp/streams/JUJZgRKmDFTA1759501774067.m3u8' },
+      { name:'Jl Raya Bandung Rest Area Masjid Al Zabbar', type:'PTZ', stream:'https://ruas-ciranjang.jaring.host/api/hls/camera_b/stream.m3u8'},
+      { name:'Simpang 4 Pramuka PTZ 2', type:'PTZ', stream:'https://atcs.cianjurkab.go.id:5443/LieApp/streams/qnKKHlS27Pw41759502638300.m3u8' },
+      { name:'Simpang 4 Pramuka Arah Lingkar Selatan', type:'PTZ', stream:'https://atcs.cianjurkab.go.id:5443/LieApp/streams/PM85nUxkNyZr1759502723221.m3u8' },
+      { name:'Simpang 4 Arah Dr. Hafiz', type:'PTZ', stream:'https://atcs.cianjurkab.go.id:5443/LieApp/streams/ZB9LHGrAhu5s1759502550921.m3u8' },
+      { name:'Simpang 4 DISHUB Dari Arah Bandung', type:'PTZ', stream:'https://atcs.cianjurkab.go.id:5443/LieApp/streams/l6jrThL3NKVN1761906420028.m3u8' },
+      { name:'Simpang 4 DISHUB Arah Ramayana', type:'PTZ', stream:'https://atcs.cianjurkab.go.id:5443/LieApp/streams/SP4_Dishub_PTZ_2.m3u8' },
+      { name:'Tugu Tauco Arah Ramayana', type:'PTZ', stream:'https://atcs.cianjurkab.go.id:5443/LieApp/streams/TaucoArahRamayana.m3u8' },
+      { name:'Tugu Tauco Arah Dr Muwardi', type:'PTZ', stream:'https://atcs.cianjurkab.go.id:5443/LieApp/streams/Muwardi.m3u8' },
+      { name:'Bundaran Lampu Gentur', type:'PTZ', stream:'https://atcs.cianjurkab.go.id:5443/LieApp/streams/BundaranTuguGentur.m3u8' },
+      { name:'Bundaran Lampu Gentur Arah Salakopi', type:'PTZ', stream:'https://atcs.cianjurkab.go.id:5443/LieApp/streams/ArahSalakopi.m3u8' },
+      { name:'Tugu Gentur arah Dr Muwardi', type:'PTZ', stream:'https://atcs.cianjurkab.go.id:5443/LieApp/streams/Tugu-Gentur-DrMuwahrdi.m3u8' },
+      { name:'RSUD Sayang', type:'PTZ', stream:'https://atcs.cianjurkab.go.id:5443/LieApp/streams/SP3RSUD.m3u8' },
+      { name:'Jalan Arwinda', type:'PTZ', stream:'https://atcs.cianjurkab.go.id:5443/LieApp/streams/Nv99JIMs9oIW1768059019707.m3u8' },
+      { name:'Tugu Meong', type:'PTZ', stream:'https://atcs.cianjurkab.go.id:5443/LieApp/streams/dD2zYtOKEbNi1773782706885.m3u8' },
+      { name:'Simpang 3 Joglo Toserba', type:'PTZ', stream:'https://atcs.cianjurkab.go.id:5443/LieApp/streams/sp3joglo.m3u8' },
+      { name:'Tugu Tauhid', type:'PTZ', stream:'https://atcs.cianjurkab.go.id:5443/LieApp/streams/sp3tauhid.m3u8' },
+      { name:'SP3 Siliwangi BRI', type:'PTZ', stream:'https://atcs.cianjurkab.go.id:5443/LieApp/streams/sp3bri.m3u8' },
+      { name:'SP Arciko', type:'PTZ', stream:'https://atcs.cianjurkab.go.id:5443/LieApp/streams/sp3arciko.m3u8' },
+      { name:'Alun Alun Cianjur', type:'PTZ', stream:'https://atcs.cianjurkab.go.id:5443/LieApp/streams/alun2.m3u8' },
+      { name:'Pasir Hayam', type:'PTZ', stream:'https://atcs.cianjurkab.go.id:5443/LieApp/streams/bwb4Tbe5XDyC1773767462424.m3u8' },
+      { name:'Islam Kreatif', type:'PTZ', stream:'https://atcs.cianjurkab.go.id:5443/LieApp/streams/ELMZv5LfEbhx1773759824485.m3u8' },
+      { name:'Simpang 4 Toko Lili Dari Arah Suroso', type:'PTZ', stream:'https://atcs.cianjurkab.go.id:5443/LieApp/streams/liliarahsuroso.m3u8' },
+      { name:'Simpang 4 Toko Lili Dari Arah Warujajar', type:'PTZ', stream:'https://atcs.cianjurkab.go.id:5443/LieApp/streams/9MISv95WwEtJ1767185263301.m3u8' },
+      { name:'Jl Mangunsarkoro Toko AA', type:'PTZ', stream:'https://atcs.cianjurkab.go.id:5443/LieApp/streams/lili2.m3u8' },
+      { name:'SP 4 Toko Lili', type:'PTZ', stream:'https://atcs.cianjurkab.go.id:5443/LieApp/streams/lili1.m3u8' },
+
+    ]
+  },
+
+
   {
     id: 'tasikmalaya',
     name: 'Tasikmalaya',
@@ -604,7 +647,7 @@ const cities = [
     ]
   },
   {
-    id: 'Bandung',
+    id: 'BandungGAT',
     name: 'GD, Arah Timur (Bandung)',
     province: 'Jawa Barat',
     flag: '🔵',
@@ -615,8 +658,9 @@ const cities = [
       { name:'Gedebage - Arah Timur',    type:'WEB'},
   ]
   },
+
 {
-  id: 'Bandungs',
+  id: 'BandungGAB',
     name: 'GD, Arah  Barat (Bandung)',
     province: 'Jawa Barat',
     flag: '🔵',
@@ -627,6 +671,309 @@ const cities = [
       { name:'Gedebage - Arah Barat',    type:'WEB' },
   ]
   },
+
+  {
+  id: 'BandungGAS',
+    name: 'GD, Arah  Selatan(Bandung)',
+    province: 'Jawa Barat',
+    flag: '🔵',
+    website: 'https://atcs-dishub.bandung.go.id:1990/GedeSel/stream.m3u8',
+    mode: 'popup',
+    color: '#3b82f6',
+    cameras: [
+      { name:'Gedebage - Arah Selatan',    type:'WEB' },
+  ]
+  },
+
+  {
+  id: 'BandungGAU',
+    name: 'GD, Arah  Utara(Bandung)',
+    province: 'Jawa Barat',
+    flag: '🔵',
+    website: 'https://atcs-dishub.bandung.go.id:1990/GedeUt/stream.m3u8',
+    mode: 'popup',
+    color: '#3b82f6',
+    cameras: [
+      { name:'Gedebage - Arah Utara',    type:'WEB' },
+  ]
+  },
+
+  {
+  id: 'BandungSHI',
+    name: 'SP BUAHBATU(Bandung)',
+    province: 'Jawa Barat',
+    flag: '🔵',
+    website: 'https://atcs-dishub.bandung.go.id:1990/Buahbatu/stream.m3u8',
+    mode: 'popup',
+    color: '#3b82f6',
+    cameras: [
+      { name:'Samsat',    type:'WEB' },
+  ]
+  },
+
+  {
+  id: 'BandungSHIT',
+    name: 'BUAH BATU TIMUR(Bandung)',
+    province: 'Jawa Barat',
+    flag: '🔵',
+    website: 'https://atcs-dishub.bandung.go.id:1990/BubatTim/stream.m3u8',
+    mode: 'popup',
+    color: '#3b82f6',
+    cameras: [
+      { name:'BUAH BATU TIMUR',    type:'WEB' },
+  ]
+  },
+
+  {
+  id: 'BandungSHIS',
+    name: 'BUAH BATU SELATAN(Bandung)',
+    province: 'Jawa Barat',
+    flag: '🔵',
+    website: 'https://atcs-dishub.bandung.go.id:1990/BubatSel/stream.m3u8',
+    mode: 'popup',
+    color: '#3b82f6',
+    cameras: [
+      { name:'BUAH BATU SELATAN',    type:'WEB' },
+  ]
+  },
+
+   {
+  id: 'BandungSHIU',
+    name: 'BUAH BATU UTARA(Bandung)',
+    province: 'Jawa Barat',
+    flag: '🔵',
+    website: 'https://atcs-dishub.bandung.go.id:1990/BubatUt/stream.m3u8',
+    mode: 'popup',
+    color: '#3b82f6',
+    cameras: [
+      { name:'BUAH BATU UTARA',    type:'WEB' },
+  ]
+  },
+
+
+   {
+  id: 'BandungSHB',
+    name: 'SP BATUNUNGGAL(Bandung)',
+    province: 'Jawa Barat',
+    flag: '🔵',
+    website: 'https://atcs-dishub.bandung.go.id:1990/Batununggal/stream.m3u8',
+    mode: 'popup',
+    color: '#3b82f6',
+    cameras: [
+      { name:'SP BATUNUNGGAL',    type:'WEB' },
+  ]
+  },
+
+  {
+  id: 'BandungSHBT',
+    name: 'BATUNUNGGAL TIMUR(Bandung)',
+    province: 'Jawa Barat',
+    flag: '🔵',
+    website: 'https://atcs-dishub.bandung.go.id:1990/BatuTim/stream.m3u8',
+    mode: 'popup',
+    color: '#3b82f6',
+    cameras: [
+      { name:'BATUNUNGGAL TIMUR',    type:'WEB' },
+  ]
+  },
+
+  {
+  id: 'BandungSHM',
+    name: 'SP MOCH TOHA(Bandung)',
+    province: 'Jawa Barat',
+    flag: '🔵',
+    website: 'https://atcs-dishub.bandung.go.id:1990/MochToha/stream.m3u8',
+    mode: 'popup',
+    color: '#3b82f6',
+    cameras: [
+      { name:'SP MOCH TOHA',    type:'WEB' },
+  ]
+  },
+
+  {
+  id: 'BandungSHBI',
+    name: 'MOH TOHA BARAT(Bandung)',
+    province: 'Jawa Barat',
+    flag: '🔵',
+    website: 'https://atcs-dishub.bandung.go.id:1990/TohaBar/stream.m3u8',
+    mode: 'popup',
+    color: '#3b82f6',
+    cameras: [
+      { name:'MOH TOHA BARAT',    type:'WEB' },
+  ]
+  },
+
+   {
+  id: 'BandungSHS',
+    name: 'MOH TOHA SELATAN(Bandung)',
+    province: 'Jawa Barat',
+    flag: '🔵',
+    website: 'https://atcs-dishub.bandung.go.id:1990/TohaSel/stream.m3u8',
+    mode: 'popup',
+    color: '#3b82f6',
+    cameras: [
+      { name:'MOH TOHA SELATAN',    type:'WEB' },
+  ]
+  },
+
+  {
+  id: 'BandungSHU',
+    name: 'MOH TOHA UTARA(Bandung)',
+    province: 'Jawa Barat',
+    flag: '🔵',
+    website: 'https://atcs-dishub.bandung.go.id:1990/TohaUt/stream.m3u8',
+    mode: 'popup',
+    color: '#3b82f6',
+    cameras: [
+      { name:'MOH TOHA UTARA',    type:'WEB' },
+  ]
+  },
+
+  {
+  id: 'BandungSHT',
+    name: 'MOH TOHA TIMUR(Bandung)',
+    province: 'Jawa Barat',
+    flag: '🔵',
+    website: 'https://atcs-dishub.bandung.go.id:1990/TohaTim/stream.m3u8',
+    mode: 'popup',
+    color: '#3b82f6',
+    cameras: [
+      { name:'MOH TOHA TIMUR',    type:'WEB' },
+  ]
+  },
+
+    {
+  id: 'BandungSHCibaduyut',
+    name: 'SP Cibaduyut(Bandung)',
+    province: 'Jawa Barat',
+    flag: '🔵',
+    website: 'https://atcs-dishub.bandung.go.id:1990/Cibaduyut/stream.m3u8',
+    mode: 'popup',
+    color: '#3b82f6',
+    cameras: [
+      { name:'SP Cibaduyut',    type:'WEB' },
+  ]
+  },
+
+  {
+  id: 'BandungSHCaringin',
+    name: 'SP Pasar Caringin(Bandung)',
+    province: 'Jawa Barat',
+    flag: '🔵',
+    website: 'https://atcs-dishub.bandung.go.id:1990/PasarCaringin/stream.m3u8',
+    mode: 'popup',
+    color: '#3b82f6',
+    cameras: [
+      { name:'SP Pasar Caringin',    type:'WEB' },
+  ]
+  },
+
+  {
+  id: 'BandungSJ',
+    name: 'SP Jamika(Bandung)',
+    province: 'Jawa Barat',
+    flag: '🔵',
+    website: 'https://atcs-dishub.bandung.go.id:1990/Jamika/stream.m3u8',
+    mode: 'popup',
+    color: '#3b82f6',
+    cameras: [
+      { name:'SP Jamika',    type:'WEB' },
+  ]
+  },
+
+
+  {
+  id: 'BandungSG',
+    name: 'SP Gardujati(Bandung)',
+    province: 'Jawa Barat',
+    flag: '🔵',
+    website: 'https://atcs-dishub.bandung.go.id:1990/Gardujati/stream.m3u8',
+    mode: 'popup',
+    color: '#3b82f6',
+    cameras: [
+      { name:'SP Gardujati',    type:'WEB' },
+  ]
+  },
+
+   {
+  id: 'BandungSLA',
+    name: 'SP Lima(Bandung)',
+    province: 'Jawa Barat',
+    flag: '🔵',
+    website: 'https://atcs-dishub.bandung.go.id:1990/SimpangLima/stream.m3u8',
+    mode: 'popup',
+    color: '#3b82f6',
+    cameras: [
+      { name:'SP Lima',    type:'WEB' },
+  ]
+  },
+
+   {
+  id: 'BandungPS',
+    name: 'SP Tol Pasteur(Bandung)',
+    province: 'Jawa Barat',
+    flag: '🔵',
+    website: 'https://atcs-dishub.bandung.go.id:1990/Pasteur/stream.m3u8',
+    mode: 'popup',
+    color: '#3b82f6',
+    cameras: [
+      { name:'SP Tol Pasteur',    type:'WEB' },
+  ]
+  },
+
+  {
+  id: 'BandungPST',
+    name: 'Tol Pasteur Timur(Bandung)',
+    province: 'Jawa Barat',
+    flag: '🔵',
+    website: 'https://atcs-dishub.bandung.go.id:1990/PasteurTim/stream.m3u8',
+    mode: 'popup',
+    color: '#3b82f6',
+    cameras: [
+      { name:'Tol Pasteur Timur',    type:'WEB' },
+  ]
+  },
+
+  {
+  id: 'BandungPSB',
+    name: 'Tol Pasteur Barat(Bandung)',
+    province: 'Jawa Barat',
+    flag: '🔵',
+    website: 'https://atcs-dishub.bandung.go.id:1990/PasteurBar/stream.m3u8',
+    mode: 'popup',
+    color: '#3b82f6',
+    cameras: [
+      { name:'Tol Pasteur Barat',    type:'WEB' },
+  ]
+  },
+
+  {
+  id: 'BandungPSHT',
+    name: 'SP Pasir Kaliki Baru(Bandung)',
+    province: 'Jawa Barat',
+    flag: '🔵',
+    website: 'https://atcs-dishub.bandung.go.id:1990/PaskalPTZ2/stream.m3u8',
+    mode: 'popup',
+    color: '#3b82f6',
+    cameras: [
+      { name:'SP Pasir Kaliki Baru',    type:'WEB' },
+  ]
+  },
+
+  {
+  id: 'BandungCP',
+    name: 'SP Cihampelas(Bandung)',
+    province: 'Jawa Barat',
+    flag: '🔵',
+    website: 'https://atcs-dishub.bandung.go.id:1990/CihampelasPtz/stream.m3u8',
+    mode: 'popup',
+    color: '#3b82f6',
+    cameras: [
+      { name:'SP Cihampelas',    type:'WEB' },
+  ]
+  },
+
+
 
 
   {
@@ -639,13 +986,19 @@ const cities = [
     color: '#6366f1',
     cameras: [
       { name:'Bawah Tol X3W_IN', type:'PTZ', stream:'https://livepantau.semarangkota.go.id/9f4371fe-1526-4698-9832-ee02cba1975d/video1_stream.m3u8' },
-      { name:'Tilik Semar — Titik 02', type:'WEB' },
-      { name:'Tilik Semar — Titik 03', type:'WEB' },
-      { name:'Tilik Semar — Titik 04', type:'WEB' },
-      { name:'Tilik Semar — Titik 05', type:'WEB' },
-      { name:'Tilik Semar — Titik 06', type:'WEB' },
-      { name:'Tilik Semar — Titik 07', type:'WEB' },
-      { name:'Tilik Semar — Titik 08', type:'WEB' },
+      { name:'TLOGOSARI', type:'WEB', stream:'https://livepantau.semarangkota.go.id/e74ef197-c88e-4a08-93b8-c191f4598a0d/video1_stream.m3u8' },
+      { name:'FATMAWATI', type:'WEB', stream:'https://livepantau.semarangkota.go.id/27983726-dc96-495e-bd9d-4834196bb831/video1_stream.m3u8' },
+      { name:'PUCANG GADING', type:'WEB', stream:'https://livepantau.semarangkota.go.id/a0864fca-a3bb-4bd1-beeb-ae8603ac47a5/video1_stream.m3u8' },
+      { name:'SUPRIYADI', type:'WEB', stream:'https://livepantau.semarangkota.go.id/9308c3a6-e961-46d9-a2d4-478cac35e978/video1_stream.m3u8' },
+      { name:'SIMP KELINCI', type:'WEB', stream:'https://livepantau.semarangkota.go.id/13471467-edc1-4ca8-baa0-17e2cd0114b4/video1_stream.m3u8' },
+      { name:'BANGKONG', type:'WEB', stream:'https://livepantau.semarangkota.go.id/fe923067-86b6-48c3-bc18-edf326cbfdf7/video1_stream.m3u8' },
+      { name:'Ki Mangun Sarkoro', type:'WEB', stream:'https://livepantau.semarangkota.go.id/617669b5-990a-48da-944c-c7383f261d09/video1_stream.m3u8' },
+      { name:'SIMPANG LIMA 2', type:'WEB', stream:'https://livepantau.semarangkota.go.id/ff57bde2-536b-4fa1-87f8-eecabcb43f3b/video1_stream.m3u8' },
+      { name:'SIMPANG LIMA 1', type:'WEB', stream:'https://livepantau.semarangkota.go.id/7a1afaed-fd2e-4bfc-945e-f2a8095b5ee4/video1_stream.m3u8' },
+      { name:'Kyai Saleh', type:'WEB', stream:'https://livepantau.semarangkota.go.id/8520fdad-6a73-43ed-8622-59e0257aa234/video1_stream.m3u8' },
+      { name:'Pusat Oleh-Oleh', type:'WEB', stream:'https://livepantau.semarangkota.go.id/8520fdad-6a73-43ed-8622-59e0257aa234/video1_stream.m3u8' },
+      { name:'Thamrin Pandanaran', type:'WEB', stream:'https://livepantau.semarangkota.go.id/09be1610-61b5-4f08-9036-5b5b87049b85/video1_stream.m3u8' },
+      { name:'Fly Over Jatingaleh', type:'WEB', stream:'https://livepantau.semarangkota.go.id/a3ec6895-f7a9-4de4-92ba-8a77f441c9a0/video1_stream.m3u8' },
     ]
   },
   {
@@ -654,29 +1007,66 @@ const cities = [
     province: 'DI Yogyakarta',
     flag: '🔵',
     website: 'https://cctv.jogjakota.go.id',
-    mode: 'popup',
+    mode: 'hls',
     color: '#f59e0b',
     cameras: [
-      { name:'CCTV Malioboro', type:'WEB' },
-      { name:'CCTV Tugu Jogja', type:'WEB' },
-      { name:'CCTV Simpang Pingit', type:'WEB' },
-      { name:'CCTV Jl. Solo', type:'WEB' },
-      { name:'CCTV Jl. Magelang', type:'WEB' },
+            { name:'Simpang KM NOL', type:'WEB', stream:'https://cctvjss.jogjakota.go.id/atcs/ATCS_kmnol.stream/chunklist_w936241745.m3u8' },
+            { name: 'Selatan Tugu', type: 'WEB', stream: 'https://cctvjss.jogjakota.go.id/margo-utomo/Toko-Cat-Wahyu.stream/chunklist_w189799107.m3u8' },
+            { name: 'Malioboro Terang Bulan', type: 'WEB', stream: 'https://cctvjss.jogjakota.go.id/malioboro/Malioboro_11_Terang_Bulan.stream/chunklist_w104431590.m3u8' },
+
+            { name: 'NOL KM GD Agung', type: 'WEB', stream: 'https://cctvjss.jogjakota.go.id/malioboro/NolKm_GdAgung.stream/chunklist_w354542899.m3u8' },
+            
+            { name: 'NOL KM GD Agung', type: 'WEB', stream: 'https://cctvjss.jogjakota.go.id/malioboro/NolKm_GdAgung.stream/chunklist_w354542899.m3u8' },
+
+            { name: 'Simpang Jogokariyan V. Utara', type: 'WEB', stream: 'https://cctvjss.jogjakota.go.id/atcs/ATCS_Simpang_Jogokariyan_View_Utara.stream/chunklist_w1769044591.m3u8' },
+
+            { name: 'Simpang Ibu Ruswo', type: 'WEB', stream: 'https://cctvjss.jogjakota.go.id/atcs/ATCS_Ibu_Ruswo.stream/chunklist_w115425282.m3u8' },
+
+            { name: 'Nol KM - Timur', type: 'WEB', stream: 'https://cctvjss.jogjakota.go.id/malioboro/NolKm_Timur.stream/chunklist_w2125104161.m3u8' },
+
+            { name: 'Simpang Wirobrajan', type: 'WEB', stream: 'https://cctvjss.jogjakota.go.id/atcs/ATCS_wirobrajan.stream/chunklist_w1702274302.m3u8' },
+
+            { name: 'Simmpang Sugeng Jeroni 1 ', type: 'WEB', stream: 'https://cctvjss.jogjakota.go.id/atcs/ATCS_Lampu_Merah_SugengJeroni1.stream/chunklist_w683902320.m3u8' },
+
+            { name: 'Simpang Pasar Gading 2', type: 'WEB', stream: 'https://cctvjss.jogjakota.go.id/atcs/ATCS_Lampu_Merah_PasarGading2.stream/chunklist_w1048903898.m3u8' },
+
+            { name: 'Simpang Pasar Gading 1', type: 'WEB', stream: 'https://cctvjss.jogjakota.go.id/atcs/ATCS_Lampu_Merah_PasarGading1.stream/chunklist_w2029628787.m3u8' },
+
+            { name: 'Simpang Jokteng Wetan', type: 'WEB', stream: 'https://cctvjss.jogjakota.go.id/atcs/ATCS_joktengwetan.stream/chunklist_w1262969584.m3u8' },
+
+            { name: 'Simpang Karang Tunggal', type: 'WEB', stream: 'https://cctvjss.jogjakota.go.id/atcs/ATCS_Lampu_Merah_SopMerah1.stream/chunklist_w1269402731.m3u8' },
+
+            { name: 'Pratama Karang Tunggal', type: 'WEB', stream: 'https://cctvjss.jogjakota.go.id/atcs/ATCS_Karang_Tunggal_PTZ.stream/chunklist_w605580623.m3u8' },
+
+            { name: 'Simpang Appi', type: 'WEB', stream: 'https://cctvjss.jogjakota.go.id/atcs/ATCS_Lampu_Merah_JlMentriSupeno.stream/chunklist_w949460862.m3u8' },
+
+            { name: 'Jl. Sajion (ROEMI)', type: 'WEB', stream: 'https://cctvjss.jogjakota.go.id/kotabaru/Jl-Sajiono.stream/chunklist_w1183819466.m3u8' },
+
+            { name: 'Simpang Borobudur Plaza', type: 'WEB', stream: 'https://cctvjss.jogjakota.go.id/atcs/ATCS_Simpang_Borobudur_Plaza.stream/chunklist_w1659237315.m3u8' },
+
+
+            
+            
     ]
   },
+  
+
   {
     id: 'medan',
     name: 'Medan',
     province: 'Sumatera Utara',
     flag: '🔵',
     website: 'https://atcsdishub.medan.go.id',
-    mode: 'popup',
+    mode: 'hls',
     color: '#ec4899',
     cameras: [
-      { name:'ATCS Medan — Simpang 01', type:'WEB' },
-      { name:'ATCS Medan — Simpang 02', type:'WEB' },
-      { name:'ATCS Medan — Simpang 03', type:'WEB' },
-      { name:'ATCS Medan — Simpang 04', type:'WEB' },
+    { name: 'SIMPANG LAPANGAN MERDEKA', type: 'WEB', stream: 'https://atcsdishub.medan.go.id/stream/L1RADENSALEHBALAIKOTA/stream.m3u8' },
+    { name: 'SIMPANG LONSUM', type: 'WEB', stream: 'https://atcsdishub.medan.go.id/stream/L2AHMADYANIPULAUPINANG/stream.m3u8' },
+    { name: 'SIMPANG KESAWAN', type: 'WEB', stream: 'https://atcsdishub.medan.go.id/stream/L3KESAWANPALANGMERAH/stream.m3u8' },
+    { name: 'SIMPANG WASPADA', type: 'WEB', stream: 'https://atcsdishub.medan.go.id/stream/L4KATAMSOANIIDRUS/stream.m3u8' },
+    { name: 'SIMPANG TIRTANADI', type: 'WEB', stream: 'https://atcsdishub.medan.go.id/stream/L5PANDUCIREBON/stream.m3u8' },
+    { name: 'SIMPANG ISTANA MAIMUN', type: 'WEB', stream: 'https://atcsdishub.medan.go.id/stream/L6KATAMSOMASJIDRAYA/stream.m3u8' },
+
     ]
   },
   {
@@ -684,7 +1074,7 @@ const cities = [
     name: 'Malang',
     province: 'Jawa Timur',
     flag: '🔵',
-    website: 'http://cctv.malangkota.go.id/cameras_dua',
+    website: 'https://cctv.malangkota.go.id/sebaran-cctv',
     mode: 'popup',
     color: '#14b8a6',
     cameras: [
@@ -694,20 +1084,127 @@ const cities = [
       { name:'CCTV Malang — Kamera 04', type:'WEB' },
     ]
   },
+
   {
     id: 'banjarmasin',
     name: 'Banjarmasin',
     province: 'Kalimantan Selatan',
     flag: '🔵',
-    website: 'https://atcs.banjarmasinkota.go.id',
+    website: 'https://atcs.banjarmasinkota.go.id/stream/simpang_3_piston_jembatan_merdeka/index.m3u8',
     mode: 'popup',
     color: '#a855f7',
     cameras: [
-      { name:'ATCS Banjarmasin — Titik 01', type:'WEB' },
-      { name:'ATCS Banjarmasin — Titik 02', type:'WEB' },
-      { name:'ATCS Banjarmasin — Titik 03', type:'WEB' },
+      { name:'Simpang 3 Piston Jembatan Merdeka', type:'WEB', stream:'https://atcs.banjarmasinkota.go.id/stream/simpang_3_piston_jembatan_merdeka/index.m3u8' },
     ]
   },
+
+  {
+    id: 'banjarmasinSC',
+    name: 'Simpang Cemara (Banjarmasin)',
+    province: 'Kalimantan Selatan',
+    flag: '🔵',
+    website: 'https://atcs.banjarmasinkota.go.id/stream/simpang_cemara/index.m3u8',
+    mode: 'popup',
+    color: '#a855f7',
+    cameras: [
+      { name:'Simpang Cemara', type:'WEB' },
+    ]
+  },
+
+   {
+    id: 'banjarmasinJAY',
+    name: 'Jalan Ahmad Yani KM 5 (Banjarmasin)',
+    province: 'Kalimantan Selatan',
+    flag: '🔵',
+    website: 'https://atcs.banjarmasinkota.go.id/stream/u_turn_jalan_a_yani_km_5/index.m3u8',
+    mode: 'popup',
+    color: '#a855f7',
+    cameras: [
+      { name:'Jalan Ahmad Yani KM 5', type:'WEB' },
+    ]
+  },
+
+   {
+    id: 'banjarmasinJAALK',
+    name: 'Jembatan Alalak Arah Luar Kota (Banjarmasin)',
+    province: 'Kalimantan Selatan',
+    flag: '🔵',
+    website: 'https://atcs.banjarmasinkota.go.id/stream/jembatan_alalak_arah_luar_kota/index.m3u8',
+    mode: 'popup',
+    color: '#a855f7',
+    cameras: [
+      { name:'Jembatan Alalak Arah Luar Kota', type:'WEB' },
+    ]
+  },
+
+  {
+    id: 'banjarmasinMJAM',
+    name: 'Jembatan Mesjid Jami Arah Mesjid (Banjarmasin)',
+    province: 'Kalimantan Selatan',
+    flag: '🔵',
+    website: 'https://atcs.banjarmasinkota.go.id/stream/jembatan_mesjid_jami_arah_mesjid/index.m3u8',
+    mode: 'popup',
+    color: '#a855f7',
+    cameras: [
+      { name:'Jembatan Mesjid Jami Arah Mesjid', type:'WEB' },
+    ]
+  },
+
+  {
+    id: 'banjarmasinSG',
+    name: 'Simpang Gerilya (Banjarmasin)',
+    province: 'Kalimantan Selatan',
+    flag: '🔵',
+    website: 'https://atcs.banjarmasinkota.go.id/stream/simpang_gerilya/index.m3u8',
+    mode: 'popup',
+    color: '#a855f7',
+    cameras: [
+      { name:'Simpang Gerilya', type:'WEB' },
+    ]
+  },
+
+   {
+    id: 'banjarmasinJLMBI',
+    name: 'Jalan Lambung Mangkurat Bank BI (Banjarmasin)',
+    province: 'Kalimantan Selatan',
+    flag: '🔵',
+    website: 'https://atcs.banjarmasinkota.go.id/stream/jalan_lambung_mangkurat_bank_bi/index.m3u8',
+    mode: 'popup',
+    color: '#a855f7',
+    cameras: [
+      { name:'Jalan Lambung Mangkurat Bank BI', type:'WEB' },
+    ]
+  },
+
+   {
+    id: 'banjarmasinSSPT',
+    name: 'Simpang S Parman Tarakan (Banjarmasin)',
+    province: 'Kalimantan Selatan',
+    flag: '🔵',
+    website: 'https://atcs.banjarmasinkota.go.id/stream/simpang_s_parman_tarakan/index.m3u8',
+    mode: 'popup',
+    color: '#a855f7',
+    cameras: [
+      { name:'Simpang S Parman Tarakan', type:'WEB' },
+    ]
+  },
+
+  {
+    id: 'banjarmasinSJD',
+    name: 'Simpang Jembatan Dewi (Banjarmasin)',
+    province: 'Kalimantan Selatan',
+    flag: '🔵',
+    website: 'https://atcs.banjarmasinkota.go.id/stream/simpang_jembatan_dewi/index.m3u8',
+    mode: 'popup',
+    color: '#a855f7',
+    cameras: [
+      { name:'Simpang Jembatan Dewi', type:'WEB' },
+    ]
+  },
+
+
+
+  
   {
     id: 'bandaaceh',
     name: 'Banda Aceh',
@@ -718,8 +1215,6 @@ const cities = [
     color: '#ef4444',
     cameras: [
       { name:'CCTV Banda Aceh — Simpang 01', type:'WEB' },
-      { name:'CCTV Banda Aceh — Simpang 02', type:'WEB' },
-      { name:'CCTV Banda Aceh — Simpang 03', type:'WEB' },
     ]
   },
   {
@@ -728,12 +1223,13 @@ const cities = [
     province: 'Jawa Tengah',
     flag: '🔵',
     website: 'http://atcs.banyumaskab.go.id',
-    mode: 'popup',
+    mode: 'hls',
     color: '#f97316',
     cameras: [
-      { name:'ATCS Banyumas — Purwokerto 01', type:'WEB' },
-      { name:'ATCS Banyumas — Purwokerto 02', type:'WEB' },
-      { name:'ATCS Banyumas — Purwokerto 03', type:'WEB' },
+      { name:'Ruas Patriot', type:'WEB', stream:'https://cctv.dev.banyumaskab.go.id/cctv_ruas_patriot/video1_stream.m3u8'  },
+      { name:'Simpang Gor Satria Selatan', type:'WEB', stream:'https://cctv.dev.banyumaskab.go.id/cctv_simpang_gor_satria_selatan/video1_stream.m3u8'  },
+      { name:'Simpang Karang Bawang Barat', type:'WEB', stream:'https://cctv.dev.banyumaskab.go.id/cctv_simpang_karang_bawang_barat/video1_stream.m3u8'  },
+
     ]
   },
   {
